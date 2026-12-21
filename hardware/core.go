@@ -45,7 +45,12 @@ func (c *Core) ReadVar(varName string) (int, bool) {
 }
 
 func (c *Core) WriteVar(varName string, value int) {
-	if len(c.l1Cache) < c.capacity {
+	_, exists := c.l1Cache[varName]
+	if len(c.l1Cache) < c.capacity || exists {
 		c.l1Cache[varName] = value
 	}
+}
+
+func (c *Core) Invalidate(varName string) {
+	delete(c.l1Cache, varName)
 }

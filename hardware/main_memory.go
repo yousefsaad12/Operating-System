@@ -20,7 +20,12 @@ func (m *MainMemory) ReadVar(varName string) (int, bool) {
 }
 
 func (m *MainMemory) WriteVar(varName string, value int) {
-	if len(m.storage) < m.size {
+	_, exists := m.storage[varName]
+	if len(m.storage) < m.size || exists {
 		m.storage[varName] = value
 	}
+}
+
+func (m *MainMemory) Invalidate(varName string) {
+	delete(m.storage, varName)
 }
