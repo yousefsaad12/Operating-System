@@ -14,7 +14,11 @@ A modular Operating System simulator written in **Go**, built block-by-block to 
 │   ├── printer.go       # Simulated Printer device with latency
 │   └── nvme.go          # NVMe device supporting sync, two-pass, and constrained dependency shutdown
 ├── hardware/
-│   └── machine.go       # Thread-safe Machine resource manager (CPU cores, RAM, storage, devices)
+│   ├── machine.go       # Thread-safe Machine resource manager (CPU cores, RAM, storage, devices)
+│   ├── core.go          # Core struct with private L1 cache and entry invalidation
+│   ├── main_memory.go   # Shared MainMemory storage
+│   ├── cache.go         # CacheSystem coordinating multi-core L1 reads, writes, and cache coherence
+│   └── cache_test.go    # Unit tests verifying stale reads (sync off) vs. fresh reads (sync on)
 ├── program/
 │   └── program.go       # Static Program blueprint (name, total execution time)
 ├── process/
@@ -33,7 +37,7 @@ A modular Operating System simulator written in **Go**, built block-by-block to 
 
 ---
 
-## Implemented Blocks (1–10)
+## Implemented Blocks (1–11)
 
 | Block | Component | Description |
 | :---: | :--- | :--- |
@@ -47,6 +51,7 @@ A modular Operating System simulator written in **Go**, built block-by-block to 
 | **8** | `devices/nvme.go` | Constrained concurrent shutdown with semaphore concurrency limits and device dependencies (`DependOn`, `StartShutdownWithLimit`). |
 | **9** | `hardware/machine.go` | Thread-safe `Machine` resource manager tracking total, used, and free CPU cores, RAM (MB), storage blocks, and attached devices with `Alloc`, `Release`, and `PrintStatus`. |
 | **10** | `program/`, `process/`, `scheduler/` | `Program` vs. `Process` separation, `ProcessTable` PID tracking & isolated spawning, enforced state machine (`READY`, `RUNNING`, `BLOCKED`, `FINISHED`), and accurate context switch counting in both schedulers (excluding self-preemption). |
+| **11** | `hardware/cache.go` | Multi-core `CacheSystem` with private per-core L1 caches (`core.go`), shared `MainMemory` (`main_memory.go`), and toggleable cache coherence demonstrating stale reads vs. invalidation-based fresh reads. |
 
 ---
 
@@ -64,9 +69,8 @@ Invalid transitions (such as `FINISHED -> RUNNING`) are rejected with an error b
 
 ---
 
-## Roadmap (Blocks 11–15)
+## Roadmap (Blocks 12–15)
 
-- [ ] **Block 11:** Two Cores with L1 Cache Coherence (`hardware/cache.go`)
 - [ ] **Block 12:** Kernel & System Call Layer (`kernel/kernel.go`)
 - [ ] **Block 13:** Tiny Block File System (`fs/tinyfs.go`)
 - [ ] **Block 14:** `tmpfs` Mode & `kernel.Reboot()` (`fs/tmpfs.go`)
