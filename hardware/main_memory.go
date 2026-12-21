@@ -26,6 +26,3 @@ func (m *MainMemory) WriteVar(varName string, value int) {
 	}
 }
 
-func (m *MainMemory) Invalidate(varName string) {
-	delete(m.storage, varName)
-}

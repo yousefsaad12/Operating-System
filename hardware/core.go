@@ -4,15 +4,15 @@ type Core struct {
 	id               int
 	capacity         int
 	l1Cache          map[string]int
-	coherencyEnabled bool
+	
 }
 
-func NewCore(id int, capacity int, coherencyEnabled bool) *Core {
+func NewCore(id int, capacity int) *Core {
 	return &Core{
 		id:               id,
 		capacity:         capacity,
 		l1Cache:          make(map[string]int),
-		coherencyEnabled: coherencyEnabled,
+		
 	}
 }
 
@@ -28,13 +28,6 @@ func (c *Core) GetL1Cache() map[string]int {
 	return c.l1Cache
 }
 
-func (c *Core) IsCoherencyEnabled() bool {
-	return c.coherencyEnabled
-}
-
-func (c *Core) SetCoherencyEnabled(enabled bool) {
-	c.coherencyEnabled = enabled
-}
 
 func (c *Core) ReadVar(varName string) (int, bool) {
 	if value, exists := c.l1Cache[varName]; exists {
